@@ -82,15 +82,15 @@ button{cursor:pointer}
 
 /* ============ 布局：左控制 / 中图纸 / 右清单 ============ */
 .layout{display:grid;gap:16px;grid-template-columns:minmax(0,1fr);
-  grid-template-areas:"upload" "stage" "palette" "controls" "stats"}
+  grid-template-areas:"upload" "stage" "controls" "stats"}
 .layout>*{min-width:0}
 @media (min-width:1020px){
   .layout{grid-template-columns:322px minmax(0,1fr);align-items:start;
-    grid-template-areas:"upload stage" "controls stage" "palette stage" "stats stats"}
+    grid-template-areas:"upload stage" "controls stage" "stats stats"}
 }
 @media (min-width:1320px){
-  .layout{grid-template-columns:322px minmax(0,1fr) 306px;grid-template-rows:auto auto auto;
-    grid-template-areas:"upload stage stats" "controls stage stats" "palette stage stats"}
+  .layout{grid-template-columns:322px minmax(0,1fr) 306px;grid-template-rows:auto auto;
+    grid-template-areas:"upload stage stats" "controls stage stats"}
   #stagePanel{position:sticky;top:16px}
   #statsPanel{position:sticky;top:16px;max-height:calc(100vh - 32px);display:flex;flex-direction:column}
   #usageList{overflow:auto;min-height:0;padding-right:2px;scrollbar-width:thin}
@@ -350,10 +350,10 @@ details.adv .field{margin-top:8px}
   background:var(--teal);border-color:var(--teal-d);color:#fff;font-weight:700;
 }
 
-/* ============ 色卡 ============ */
-#palettePanel{grid-area:palette}
-#palettePanel .sub{font-variant-numeric:tabular-nums}
-.prow{display:flex;gap:8px;align-items:center;margin-bottom:11px}
+/* ============ 色卡选色悬浮窗 ============ */
+.prow{display:flex;gap:8px;align-items:center;margin-bottom:11px;flex-wrap:wrap}
+.prow select{flex:1 1 150px;width:auto;min-height:44px}
+.prow input[type=search]{flex:2 1 180px}
 .prow input[type=search]{
   flex:1;min-width:0;min-height:44px;border:1px solid var(--line);border-radius:var(--r-sm);
   padding:8px 13px;background:var(--paper2);font-size:16px;
@@ -385,7 +385,6 @@ button.swbtn i{
 button.swbtn .cnt{font-size:10px;font-weight:500;color:var(--ink2)}
 button.swbtn.sel{border-color:var(--coral);background:var(--coral-soft);
   outline:2.5px solid color-mix(in srgb,var(--coral) 55%,transparent);outline-offset:-1px}
-.palette-hint{font-size:12px;color:var(--ink2);margin:10px 2px 0;line-height:1.6}
 .palette-empty{grid-column:1/-1;color:var(--ink2);font-size:13.5px;padding:14px 8px;text-align:center;line-height:1.7}
 /* 已用色 / 最近用色快捷区 */
 .quicksec{margin-bottom:12px}
@@ -434,7 +433,6 @@ button.swbtn.sel{border-color:var(--coral);background:var(--coral-soft);
     padding:16px 14px calc(14px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
   }
   .swgrid{grid-template-columns:repeat(auto-fill,minmax(52px,1fr))}
-  #paletteGrid{max-height:46dvh}
 }
 
 /* ============ 清单 / 导出 ============ */
@@ -840,7 +838,7 @@ details.help[open] summary::after{transform:rotate(90deg)}
         </select>
       </div>
 
-      <details class="adv">
+      <details class="adv" open>
         <summary>画面微调（饱和 / 对比 / 亮度）</summary>
         <div class="field">
           <label class="lab" for="satRange">饱和度 <output id="satOut">100%</output></label>
@@ -882,24 +880,6 @@ details.help[open] summary::after{transform:rotate(90deg)}
       </div>
     </section>
 
-    <!-- 3 色卡 -->
-    <section class="panel" id="palettePanel">
-      <div class="phead">
-        <span class="step" style="background:#14857a">3</span>
-        <h2>色卡选色</h2>
-        <span class="sub" id="paletteCount"></span>
-        <span class="spacer"></span>
-        <button type="button" class="btn small" id="paletteToggle">收起</button>
-      </div>
-      <div id="paletteBox">
-        <div class="prow">
-          <input type="search" id="paletteSearch" placeholder="搜色号，如 D2 / H7" aria-label="在色卡面板搜索色号" autocomplete="off">
-        </div>
-        <div id="paletteQuick"></div>
-        <div class="swgrid" id="paletteGrid" aria-label="全部色号"></div>
-        <p class="palette-hint">点一个颜色设为当前色，再到图纸上点格子改色；也可以直接点图纸上方工具条里的「当前色」打开选色盘。填充、橡皮、取色在工具条里。</p>
-      </div>
-    </section>
 
     <!-- 图纸舞台 -->
     <section class="panel" id="stagePanel">
@@ -938,10 +918,10 @@ details.help[open] summary::after{transform:rotate(90deg)}
       </div>
     </section>
 
-    <!-- 4 清单 -->
+    <!-- 3 清单 -->
     <section class="panel" id="statsPanel">
       <div class="phead">
-        <span class="step" style="background:#8338ec">4</span>
+        <span class="step" style="background:#8338ec">3</span>
         <h2>用豆清单</h2>
       </div>
       <div class="statgrid" id="statGrid"></div>
@@ -975,14 +955,20 @@ details.help[open] summary::after{transform:rotate(90deg)}
 <div class="picker-backdrop" id="pickerBackdrop">
   <div class="picker-sheet" role="dialog" aria-modal="true" aria-label="选择颜色">
     <div class="picker-head">
-      <h2>选颜色</h2>
+      <h2>色卡选色</h2>
       <span class="sub" id="pickerCount"></span>
       <span class="spacer"></span>
       <button type="button" class="picker-close" id="pickerClose" aria-label="关闭选色盘">✕</button>
     </div>
     <div class="picker-cur">当前色 <span class="sw" id="pickerCurSw"></span><b id="pickerCurCode">—</b><span>点下面任意色号就换成它</span></div>
     <div class="prow">
-      <input type="search" id="pickerSearch" placeholder="搜色号，如 D2 / H7" aria-label="在选色盘搜索色号" autocomplete="off">
+      <select id="pickerBrandSel" aria-label="品牌色卡">
+        <option value="mard221" selected>MARD 221 色</option>
+        <option value="mard291">MARD 291 色</option>
+        <option value="coco">COCO 291 色</option>
+        <option value="manman">漫漫 290 色</option>
+      </select>
+      <input type="search" id="pickerSearch" placeholder="搜色号 D2/H7" aria-label="在选色盘搜索色号" autocomplete="off">
     </div>
     <div class="picker-scroll" id="pickerScroll">
       <div id="pickerQuick"></div>
@@ -1979,8 +1965,8 @@ function renderBrush(){
 function renderAll(){ render(); renderStats(); renderBrush(); updateUndoBtns(); }
 
 /* ============================================================
-   色卡选择器：全部色号按字母系分组 + 搜索 + 已用色 / 最近用色
-   同一份渲染喂给左侧色卡面板和工具条弹出的选色盘
+   色卡选色悬浮窗：全部色号按字母系分组 + 搜索 + 已用色 / 最近用色
+   点工具条「当前色 · 换色」弹出，选完自动关闭
    ============================================================ */
 function swBtn(c,i,extra){
   return '<button type="button" class="swbtn" data-idx="'+i+'" title="'+c.code+' '+c.hex+'" aria-label="选 '+c.code+'">'
@@ -2023,19 +2009,14 @@ function quickHtml(){
 }
 function renderQuick(){
   /* 正在搜色号时藏起快捷区，搜索结果直接顶到最前面 */
-  var html=$("paletteSearch").value.trim()?"":quickHtml();
-  $("paletteQuick").innerHTML=html;
+  var html=$("pickerSearch").value.trim()?"":quickHtml();
   $("pickerQuick").innerHTML=html;
   renderBrush();
 }
 function renderPalette(){
-  var q=$("paletteSearch").value.trim().toUpperCase();
-  var html=groupedPaletteHtml(q);
-  $("paletteGrid").innerHTML=html;
-  $("pickerGrid").innerHTML=html;
-  var label=BRANDS[state.brand].name+" · 共 "+state.palette.length+" 色";
-  $("paletteCount").textContent=label;
-  $("pickerCount").textContent=label;
+  var q=$("pickerSearch").value.trim().toUpperCase();
+  $("pickerGrid").innerHTML=groupedPaletteHtml(q);
+  $("pickerCount").textContent=BRANDS[state.brand].name+" · 共 "+state.palette.length+" 色";
   renderQuick();
 }
 function rememberColor(idx){
@@ -2069,6 +2050,7 @@ function restore(snap){
   if(snap.brand!==state.brand){
     state.brand=snap.brand;
     $("brandSel").value=snap.brand;
+    $("pickerBrandSel").value=snap.brand;
     state.palette=buildPalette(snap.brand);
     matchCache.clear();
     renderPalette();
@@ -2314,27 +2296,12 @@ function onSwatchClick(closePicker){
     }
   };
 }
-$("paletteGrid").addEventListener("click",onSwatchClick(false));
-$("paletteQuick").addEventListener("click",onSwatchClick(false));
 $("pickerGrid").addEventListener("click",onSwatchClick(true));
 $("pickerQuick").addEventListener("click",onSwatchClick(true));
-function onPaletteSearch(){
-  var v=this.value;
-  if($("paletteSearch").value!==v) $("paletteSearch").value=v;
-  if($("pickerSearch").value!==v) $("pickerSearch").value=v;
-  renderPalette();
-}
-$("paletteSearch").addEventListener("input",onPaletteSearch);
-$("pickerSearch").addEventListener("input",onPaletteSearch);
-$("paletteToggle").addEventListener("click",function(){
-  var box=$("paletteBox"), hide=box.style.display!=="none";
-  box.style.display=hide?"none":"";
-  this.textContent=hide?"展开":"收起";
-});
+$("pickerSearch").addEventListener("input",renderPalette);
 /* 选色盘弹层 */
 function openColorPicker(){
   /* 每次打开都清掉上次的搜索词，不然只剩上次搜的那一个色号 */
-  $("paletteSearch").value="";
   $("pickerSearch").value="";
   renderPalette();
   $("pickerBackdrop").classList.add("open");
@@ -2932,10 +2899,13 @@ $("optCoords").addEventListener("change",function(){
   render();
 });
 $("beadSel").addEventListener("change",renderStats);
-$("brandSel").addEventListener("change",function(){
+function switchBrand(value){
+  if(value===state.brand) return;
   var oldPalette=state.palette;
   pushUndo();
-  state.brand=this.value;
+  state.brand=value;
+  $("brandSel").value=value;
+  $("pickerBrandSel").value=value;
   state.palette=buildPalette(state.brand);
   matchCache.clear();
   /* 把现有格子（包括手改的）按颜色映射到新品牌最近色号 */
@@ -2948,7 +2918,9 @@ $("brandSel").addEventListener("change",function(){
   renderPalette();
   renderAll();
   toast("已切换到 "+BRANDS[state.brand].name+" 色号");
-});
+}
+$("brandSel").addEventListener("change",function(){switchBrand(this.value);});
+$("pickerBrandSel").addEventListener("change",function(){switchBrand(this.value);});
 
 /* ============================================================
    缩放 / 平移（地图式）：预览窗口尺寸固定，图纸在窗口内变换。
@@ -3070,12 +3042,8 @@ $("mobileFitBtn").addEventListener("click",function(){
 $("mobileListBtn").addEventListener("click",function(){
   $("statsPanel").scrollIntoView({behavior:"smooth",block:"start"});
 });
-/* 小屏默认收起参数，图纸优先；色卡面板保持展开（紧跟图纸下方），
-   工具条「当前色」还能随时弹出选色盘——改色不能找不到颜色 */
-if(window.innerWidth<1020){
-  $("controlsPanel").classList.add("collapsed");
-  document.querySelector('[data-collapse="controlsPanel"]').textContent="展开";
-}
+/* 折叠面板默认全部展开（参数 / 清单 / 微调 / 帮助），需要时用户自己收起，
+   不要默认折叠藏起来影响使用 */
 
 /* 启动：示例猫开局 */
 syncPresets();
