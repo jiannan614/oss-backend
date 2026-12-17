@@ -82,7 +82,7 @@ button{cursor:pointer}
 
 /* ============ 布局：左控制 / 中图纸 / 右清单 ============ */
 .layout{display:grid;gap:16px;grid-template-columns:minmax(0,1fr);
-  grid-template-areas:"upload" "stage" "controls" "palette" "stats"}
+  grid-template-areas:"upload" "stage" "palette" "controls" "stats"}
 .layout>*{min-width:0}
 @media (min-width:1020px){
   .layout{grid-template-columns:322px minmax(0,1fr);align-items:start;
@@ -287,9 +287,13 @@ details.adv .field{margin-top:8px}
 .toolbar .sep{width:1px;height:24px;background:var(--line);margin:0 3px;flex:none}
 .brushchip{
   display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--ink2);
-  margin-left:auto;background:var(--paper2);border:1px solid var(--line2);
-  border-radius:999px;padding:5px 13px 5px 7px;
+  margin-left:auto;background:var(--paper2);border:1.5px solid color-mix(in srgb,var(--coral) 45%,var(--line));
+  border-radius:999px;padding:5px 13px 5px 7px;min-height:44px;
+  transition:border-color .15s,background .15s,transform .1s;
 }
+.brushchip:hover{border-color:var(--coral);background:var(--coral-soft)}
+.brushchip:active{transform:scale(.97)}
+.brushchip .chg{color:var(--coral-d);font-weight:700;white-space:nowrap}
 .brushchip .sw{
   width:27px;height:27px;border-radius:50%;display:inline-block;flex:none;
   box-shadow:inset 0 0 0 4.5px rgba(255,255,255,.55),inset 0 -3px 5px rgba(0,0,0,.2);
@@ -348,30 +352,90 @@ details.adv .field{margin-top:8px}
 
 /* ============ 色卡 ============ */
 #palettePanel{grid-area:palette}
-#paletteBox .prow{display:flex;gap:8px;align-items:center;margin-bottom:11px}
-#paletteBox input[type=search]{
-  flex:1;min-width:0;min-height:42px;border:1px solid var(--line);border-radius:var(--r-sm);
-  padding:8px 13px;background:var(--paper2);font-size:14px;
+#palettePanel .sub{font-variant-numeric:tabular-nums}
+.prow{display:flex;gap:8px;align-items:center;margin-bottom:11px}
+.prow input[type=search]{
+  flex:1;min-width:0;min-height:44px;border:1px solid var(--line);border-radius:var(--r-sm);
+  padding:8px 13px;background:var(--paper2);font-size:16px;
 }
-#paletteBox input[type=search]:focus{border-color:var(--coral);outline:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--coral) 18%,transparent)}
-#paletteGrid{
-  display:grid;grid-template-columns:repeat(auto-fill,minmax(54px,1fr));gap:6px;
-  max-height:300px;overflow:auto;padding:3px;scrollbar-width:thin;
+.prow input[type=search]:focus{border-color:var(--coral);outline:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--coral) 18%,transparent)}
+.swgrid{
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(56px,1fr));gap:6px;
+  max-height:320px;overflow:auto;padding:3px;scrollbar-width:thin;
+  overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
 }
-#paletteGrid button{
-  border:1px solid var(--line2);border-radius:11px;padding:7px 2px 6px;min-height:52px;
-  display:flex;flex-direction:column;align-items:center;gap:4px;background:var(--paper2);
-  font-size:11px;font-weight:700;line-height:1;transition:transform .1s,border-color .12s;
+.swgrid .ghead{
+  grid-column:1/-1;font-size:12px;font-weight:700;color:var(--ink2);
+  padding:9px 2px 1px;letter-spacing:.04em;
 }
-#paletteGrid button:hover{border-color:var(--coral);transform:translateY(-1.5px)}
-#paletteGrid button i{
-  width:24px;height:24px;border-radius:50%;display:block;
+.swgrid .ghead:first-child{padding-top:2px}
+button.swbtn{
+  border:1px solid var(--line2);border-radius:11px;padding:7px 2px 6px;min-height:54px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;background:var(--paper2);
+  font-size:11.5px;font-weight:700;line-height:1.15;transition:transform .1s,border-color .12s;
+  min-width:0;
+}
+button.swbtn:hover{border-color:var(--coral);transform:translateY(-1.5px)}
+button.swbtn:active{transform:scale(.95)}
+button.swbtn i{
+  width:25px;height:25px;border-radius:50%;display:block;flex:none;
   box-shadow:inset 0 0 0 4px rgba(255,255,255,.55),inset 0 -3px 5px rgba(0,0,0,.18);
   border:1px solid rgba(0,0,0,.08);
 }
-#paletteGrid button.sel{border-color:var(--coral);background:var(--coral-soft);
-  outline:2px solid color-mix(in srgb,var(--coral) 45%,transparent);outline-offset:-1px}
+button.swbtn .cnt{font-size:10px;font-weight:500;color:var(--ink2)}
+button.swbtn.sel{border-color:var(--coral);background:var(--coral-soft);
+  outline:2.5px solid color-mix(in srgb,var(--coral) 55%,transparent);outline-offset:-1px}
 .palette-hint{font-size:12px;color:var(--ink2);margin:10px 2px 0;line-height:1.6}
+.palette-empty{grid-column:1/-1;color:var(--ink2);font-size:13.5px;padding:14px 8px;text-align:center;line-height:1.7}
+/* 已用色 / 最近用色快捷区 */
+.quicksec{margin-bottom:12px}
+.quicksec .qlab{font-size:12.5px;font-weight:700;color:var(--ink2);margin:0 2px 7px}
+.quickrow{display:flex;flex-wrap:wrap;gap:6px}
+.quickrow button.swbtn{min-width:56px;flex:0 1 auto;padding-left:6px;padding-right:6px}
+/* 选色弹层：点工具条「当前色」打开，手机底部抽屉 / 桌面居中 */
+.picker-backdrop{
+  position:fixed;inset:0;z-index:80;display:none;
+  background:rgba(36,24,14,.48);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);
+}
+.picker-backdrop.open{display:block}
+.picker-sheet{
+  position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+  width:min(780px,calc(100vw - 28px));max-height:min(86dvh,860px);
+  display:flex;flex-direction:column;
+  background:var(--card);border:1px solid var(--line);border-radius:20px;
+  box-shadow:var(--shadow-lg);padding:18px;
+}
+.picker-head{display:flex;align-items:center;gap:10px;margin-bottom:13px}
+.picker-head h2{font-family:"Noto Serif SC",serif;font-size:19px;font-weight:900;margin:0}
+.picker-head .sub{font-size:12.5px;color:var(--ink2);font-variant-numeric:tabular-nums}
+.picker-head .spacer{flex:1}
+.picker-close{
+  width:42px;height:42px;flex:none;border-radius:50%;border:1px solid var(--line);
+  background:var(--chip);font-size:17px;line-height:1;color:var(--ink2);
+}
+.picker-close:hover{color:var(--ink);border-color:var(--coral)}
+.picker-scroll{overflow:auto;min-height:0;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding-right:2px}
+.picker-scroll .swgrid{max-height:none;overflow:visible}
+.picker-cur{
+  display:flex;align-items:center;gap:9px;font-size:13.5px;color:var(--ink2);
+  background:var(--coral-soft);border:1px solid color-mix(in srgb,var(--coral) 35%,transparent);
+  border-radius:999px;padding:6px 14px 6px 8px;margin-bottom:13px;width:fit-content;max-width:100%;
+}
+.picker-cur .sw{
+  width:28px;height:28px;border-radius:50%;flex:none;
+  box-shadow:inset 0 0 0 4.5px rgba(255,255,255,.55),inset 0 -3px 5px rgba(0,0,0,.2);
+  border:1px solid rgba(0,0,0,.08);
+}
+.picker-cur b{color:var(--ink);font-size:15px}
+@media (max-width:640px){
+  .picker-sheet{
+    left:0;right:0;top:auto;bottom:0;transform:none;width:auto;
+    max-height:84dvh;border-radius:22px 22px 0 0;border-bottom:0;
+    padding:16px 14px calc(14px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  }
+  .swgrid{grid-template-columns:repeat(auto-fill,minmax(52px,1fr))}
+  #paletteGrid{max-height:46dvh}
+}
 
 /* ============ 清单 / 导出 ============ */
 #statsPanel{grid-area:stats}
@@ -812,7 +876,7 @@ details.help[open] summary::after{transform:rotate(90deg)}
         </div>
         <div class="help-item">
           <h3><i style="background:#8338ec">4</i>还差一点？手动补一颗</h3>
-          <p>生成后点图纸上的格子就能改色，嘴巴少了一道横，选个深色点上去就行。上面的「细节保留」也记得保持开启。</p>
+          <p>生成后点工具条里的「当前色 · 换色」打开选色盘（全部色号都能搜），选好颜色再点图纸上的格子改色，嘴巴少了一道横，选个深色点上去就行。上面的「细节保留」也记得保持开启。</p>
         </div>
       </details>
       </div>
@@ -823,15 +887,17 @@ details.help[open] summary::after{transform:rotate(90deg)}
       <div class="phead">
         <span class="step" style="background:#14857a">3</span>
         <h2>色卡选色</h2>
+        <span class="sub" id="paletteCount"></span>
         <span class="spacer"></span>
         <button type="button" class="btn small" id="paletteToggle">收起</button>
       </div>
       <div id="paletteBox">
         <div class="prow">
-          <input type="search" id="paletteSearch" placeholder="搜色号，如 F5 / H7" aria-label="搜索色号">
+          <input type="search" id="paletteSearch" placeholder="搜色号，如 D2 / H7" aria-label="在色卡面板搜索色号" autocomplete="off">
         </div>
-        <div id="paletteGrid"></div>
-        <p class="palette-hint">点一个颜色设为当前色，再到图纸上点格子改色；填充、橡皮、取色在图纸上方工具条里。</p>
+        <div id="paletteQuick"></div>
+        <div class="swgrid" id="paletteGrid" aria-label="全部色号"></div>
+        <p class="palette-hint">点一个颜色设为当前色，再到图纸上点格子改色；也可以直接点图纸上方工具条里的「当前色」打开选色盘。填充、橡皮、取色在工具条里。</p>
       </div>
     </section>
 
@@ -851,7 +917,9 @@ details.help[open] summary::after{transform:rotate(90deg)}
         <span class="sep"></span>
         <button type="button" class="tool" id="undoBtn" aria-label="撤销">↩ 撤销</button>
         <button type="button" class="tool" id="redoBtn" aria-label="重做">↪ 重做</button>
-        <span class="brushchip">当前色 <span class="sw" id="brushSw"></span><b id="brushCode">—</b></span>
+        <button type="button" class="brushchip" id="brushChip" aria-haspopup="dialog" title="点开选色盘，换一个颜色">
+          当前色 <span class="sw" id="brushSw"></span><b id="brushCode">—</b><span class="chg">换色 ▾</span>
+        </button>
       </div>
       <div class="boardwrap" id="boardWrap" tabindex="0" aria-label="图纸预览：滚轮或双指缩放，移动工具拖动平移，双击放大">
         <canvas id="board"></canvas>
@@ -904,6 +972,24 @@ details.help[open] summary::after{transform:rotate(90deg)}
   <button type="button" class="btn" id="mobileFitBtn">适应窗口</button>
   <button type="button" class="btn" id="mobileListBtn">用豆清单</button>
 </nav>
+<div class="picker-backdrop" id="pickerBackdrop">
+  <div class="picker-sheet" role="dialog" aria-modal="true" aria-label="选择颜色">
+    <div class="picker-head">
+      <h2>选颜色</h2>
+      <span class="sub" id="pickerCount"></span>
+      <span class="spacer"></span>
+      <button type="button" class="picker-close" id="pickerClose" aria-label="关闭选色盘">✕</button>
+    </div>
+    <div class="picker-cur">当前色 <span class="sw" id="pickerCurSw"></span><b id="pickerCurCode">—</b><span>点下面任意色号就换成它</span></div>
+    <div class="prow">
+      <input type="search" id="pickerSearch" placeholder="搜色号，如 D2 / H7" aria-label="在选色盘搜索色号" autocomplete="off">
+    </div>
+    <div class="picker-scroll" id="pickerScroll">
+      <div id="pickerQuick"></div>
+      <div class="swgrid" id="pickerGrid" aria-label="全部色号"></div>
+    </div>
+  </div>
+</div>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -1268,10 +1354,23 @@ var BRANDS = {
 };
 function buildPalette(brand){
   var b=BRANDS[brand];
-  return ALL_COLORS.filter(b.filter).map(function(c){
+  var pal=ALL_COLORS.filter(b.filter).map(function(c){
     var rgb=hexRgb(c.hex);
     return { code:c[b.key], hex:c.hex, r:rgb[0], g:rgb[1], b:rgb[2], lab:rgbToLab(rgb[0],rgb[1],rgb[2]) };
   });
+  /* 按当前品牌色号自然排序（字母系 + 数字），选色盘里同系颜色挨在一起；
+     COCO / 漫漫编号和 MARD 顺序不同，不排的话分组会散 */
+  function key(code){
+    var m=String(code).match(/^([A-Za-z]+)(\d*)(.*)$/);
+    return m?[m[1].toUpperCase(),m[2]?+m[2]:0,m[3]]:[String(code),0,""];
+  }
+  pal.sort(function(x,y){
+    var kx=key(x.code), ky=key(y.code);
+    if(kx[0]!==ky[0]) return kx[0]<ky[0]?-1:1;
+    if(kx[1]!==ky[1]) return kx[1]-ky[1];
+    return kx[2]<ky[2]?-1:kx[2]>ky[2]?1:0;
+  });
+  return pal;
 }
 
 /* ============================================================
@@ -1287,6 +1386,7 @@ var state={
   bgInfo:null,                        /* {share,nearWhite} 边缘主色占比，驱动去底/裁剪提示 */
   gridW:0, gridH:0, grid:null,       /* Int16Array，-1 = 空格 */
   tool:"paint", brush:0,
+  recent:[],                          /* 最近用过的颜色 hex，换品牌后按色值找回 */
   highlight:-1,
   undoStack:[], redoStack:[]
 };
@@ -1852,6 +1952,7 @@ function renderStats(){
       '<button type="button" class="pick" data-pick="'+u.idx+'" title="用这个颜色改色" aria-label="用 '+u.color.code+' 改色">✎</button>'+
     '</div>';
   }).join("");
+  renderQuick();
   updateTips();
   /* 导出前检查：颜色种类太多，买豆成本高 */
   var warn=$("exportWarn");
@@ -1869,24 +1970,86 @@ function renderBrush(){
   if(!c) return;
   $("brushSw").style.background=c.hex;
   $("brushCode").textContent=c.code;
-  document.querySelectorAll("#paletteGrid button").forEach(function(btn){
+  $("pickerCurSw").style.background=c.hex;
+  $("pickerCurCode").textContent=c.code;
+  document.querySelectorAll("button.swbtn[data-idx]").forEach(function(btn){
     btn.classList.toggle("sel",+btn.dataset.idx===state.brush);
   });
 }
 function renderAll(){ render(); renderStats(); renderBrush(); updateUndoBtns(); }
 
 /* ============================================================
-   色卡选择器
+   色卡选择器：全部色号按字母系分组 + 搜索 + 已用色 / 最近用色
+   同一份渲染喂给左侧色卡面板和工具条弹出的选色盘
    ============================================================ */
-function renderPalette(){
-  var q=$("paletteSearch").value.trim().toUpperCase();
-  var html="";
+function swBtn(c,i,extra){
+  return '<button type="button" class="swbtn" data-idx="'+i+'" title="'+c.code+' '+c.hex+'" aria-label="选 '+c.code+'">'
+    +'<i style="background:'+c.hex+'"></i>'+c.code+(extra||"")+'</button>';
+}
+function groupedPaletteHtml(q){
+  var html="", lastGroup=null, shown=0;
   state.palette.forEach(function(c,i){
     if(q && c.code.toUpperCase().indexOf(q)<0) return;
-    html+='<button type="button" data-idx="'+i+'" title="'+c.code+' '+c.hex+'"><i style="background:'+c.hex+'"></i>'+c.code+'</button>';
+    var m=c.code.match(/^[A-Za-z]+/);
+    var group=m?m[0].toUpperCase():"其他";
+    if(group!==lastGroup){
+      html+='<div class="ghead">'+group+' 系</div>';
+      lastGroup=group;
+    }
+    html+=swBtn(c,i);
+    shown++;
   });
-  $("paletteGrid").innerHTML=html||'<span style="color:var(--ink2);font-size:13px;padding:8px">没有这个色号</span>';
+  if(!shown) html='<div class="palette-empty">没有这个色号<br>换个写法试试，比如 D2、H7（不用打空格）</div>';
+  return html;
+}
+function quickHtml(){
+  var html="";
+  /* 最近用色在前（数量少、刚用过），已用色在后 */
+  var byHex={};
+  state.palette.forEach(function(c,i){ byHex[c.hex]=i; });
+  var recent=state.recent.filter(function(hex){return hex in byHex;});
+  if(recent.length){
+    html+='<div class="quicksec"><p class="qlab">最近用色</p><div class="quickrow">'
+      +recent.map(function(hex){var i=byHex[hex];return swBtn(state.palette[i],i);}).join("")
+      +'</div></div>';
+  }
+  var used=state.grid?usage():[];
+  if(used.length){
+    html+='<div class="quicksec"><p class="qlab">图纸已用色（'+used.length+' 种，按用量排）</p><div class="quickrow">'
+      +used.map(function(u){return swBtn(u.color,u.idx,'<span class="cnt">'+u.count.toLocaleString()+' 颗</span>');}).join("")
+      +'</div></div>';
+  }
+  return html;
+}
+function renderQuick(){
+  /* 正在搜色号时藏起快捷区，搜索结果直接顶到最前面 */
+  var html=$("paletteSearch").value.trim()?"":quickHtml();
+  $("paletteQuick").innerHTML=html;
+  $("pickerQuick").innerHTML=html;
   renderBrush();
+}
+function renderPalette(){
+  var q=$("paletteSearch").value.trim().toUpperCase();
+  var html=groupedPaletteHtml(q);
+  $("paletteGrid").innerHTML=html;
+  $("pickerGrid").innerHTML=html;
+  var label=BRANDS[state.brand].name+" · 共 "+state.palette.length+" 色";
+  $("paletteCount").textContent=label;
+  $("pickerCount").textContent=label;
+  renderQuick();
+}
+function rememberColor(idx){
+  var c=state.palette[idx];
+  if(!c) return;
+  state.recent=[c.hex].concat(state.recent.filter(function(h){return h!==c.hex;})).slice(0,14);
+}
+function chooseColor(idx){
+  if(idx<0||idx>=state.palette.length) return;
+  state.brush=idx;
+  rememberColor(idx);
+  /* 正在填充就保持填充；橡皮/取色/移动时选了色，切回改色 */
+  if(state.tool!=="paint"&&state.tool!=="fill") setTool("paint");
+  renderQuick();
 }
 
 /* ============================================================
@@ -1968,7 +2131,7 @@ function applyTool(cell,first){
   if(!cell) return;
   var i=cell.y*state.gridW+cell.x;
   if(state.tool==="pick"){
-    if(state.grid[i]>=0){ state.brush=state.grid[i]; renderBrush(); setTool("paint"); toast("已取色 "+state.palette[state.brush].code); }
+    if(state.grid[i]>=0){ chooseColor(state.grid[i]); setTool("paint"); toast("已取色 "+state.palette[state.brush].code); }
     return;
   }
   var target=state.tool==="erase"?-1:state.brush;
@@ -2140,26 +2303,62 @@ document.addEventListener("keyup",function(e){
   spaceDown=false;
   if(state.tool!=="pan") boardWrapEl.classList.remove("panmode");
 });
-$("paletteGrid").addEventListener("click",function(e){
-  var btn=e.target.closest("button[data-idx]");
-  if(!btn) return;
-  state.brush=+btn.dataset.idx;
-  setTool("paint");
-  renderBrush();
-});
-$("paletteSearch").addEventListener("input",renderPalette);
+function onSwatchClick(closePicker){
+  return function(e){
+    var btn=e.target.closest("button.swbtn[data-idx]");
+    if(!btn) return;
+    chooseColor(+btn.dataset.idx);
+    if(closePicker){
+      closeColorPicker();
+      toast("当前色已设为 "+state.palette[state.brush].code+"，在图纸上点格子改色");
+    }
+  };
+}
+$("paletteGrid").addEventListener("click",onSwatchClick(false));
+$("paletteQuick").addEventListener("click",onSwatchClick(false));
+$("pickerGrid").addEventListener("click",onSwatchClick(true));
+$("pickerQuick").addEventListener("click",onSwatchClick(true));
+function onPaletteSearch(){
+  var v=this.value;
+  if($("paletteSearch").value!==v) $("paletteSearch").value=v;
+  if($("pickerSearch").value!==v) $("pickerSearch").value=v;
+  renderPalette();
+}
+$("paletteSearch").addEventListener("input",onPaletteSearch);
+$("pickerSearch").addEventListener("input",onPaletteSearch);
 $("paletteToggle").addEventListener("click",function(){
-  var g=$("paletteGrid"), hide=g.style.display!=="none";
-  g.style.display=hide?"none":"";
-  $("paletteSearch").style.display=hide?"none":"";
-  document.querySelector(".palette-hint").style.display=hide?"none":"";
+  var box=$("paletteBox"), hide=box.style.display!=="none";
+  box.style.display=hide?"none":"";
   this.textContent=hide?"展开":"收起";
+});
+/* 选色盘弹层 */
+function openColorPicker(){
+  /* 每次打开都清掉上次的搜索词，不然只剩上次搜的那一个色号 */
+  $("paletteSearch").value="";
+  $("pickerSearch").value="";
+  renderPalette();
+  $("pickerBackdrop").classList.add("open");
+  document.body.style.overflow="hidden";
+  /* 从顶部打开：先看到已用色 / 最近用色，再往下翻全部色号 */
+  $("pickerScroll").scrollTop=0;
+  if(window.matchMedia&&window.matchMedia("(pointer:fine)").matches) $("pickerSearch").focus();
+}
+function closeColorPicker(){
+  $("pickerBackdrop").classList.remove("open");
+  document.body.style.overflow="";
+}
+$("brushChip").addEventListener("click",openColorPicker);
+$("pickerClose").addEventListener("click",closeColorPicker);
+$("pickerBackdrop").addEventListener("click",function(e){
+  if(e.target===this) closeColorPicker();
+});
+document.addEventListener("keydown",function(e){
+  if(e.key==="Escape"&&$("pickerBackdrop").classList.contains("open")) closeColorPicker();
 });
 $("usageList").addEventListener("click",function(e){
   var pick=e.target.closest("[data-pick]");
   if(pick){
-    state.brush=+pick.dataset.pick;
-    setTool("paint"); renderBrush();
+    chooseColor(+pick.dataset.pick);
     toast("当前色已设为 "+state.palette[state.brush].code+"，在图纸上点格子改色");
     return;
   }
@@ -2871,14 +3070,11 @@ $("mobileFitBtn").addEventListener("click",function(){
 $("mobileListBtn").addEventListener("click",function(){
   $("statsPanel").scrollIntoView({behavior:"smooth",block:"start"});
 });
-/* 小屏默认收起参数与色卡，图纸优先 */
+/* 小屏默认收起参数，图纸优先；色卡面板保持展开（紧跟图纸下方），
+   工具条「当前色」还能随时弹出选色盘——改色不能找不到颜色 */
 if(window.innerWidth<1020){
   $("controlsPanel").classList.add("collapsed");
   document.querySelector('[data-collapse="controlsPanel"]').textContent="展开";
-  $("paletteGrid").style.display="none";
-  $("paletteSearch").style.display="none";
-  document.querySelector(".palette-hint").style.display="none";
-  $("paletteToggle").textContent="展开";
 }
 
 /* 启动：示例猫开局 */
