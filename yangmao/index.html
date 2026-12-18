@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>羊毛看板 · 今天又能白嫖啥？</title>
+<meta name="description" content="自动巡检公开渠道的免费福利：游戏限免、AI 额度、学生福利、新用户福利……拿不准就复制去问 AI。">
+<style>
+:root{
+--bg:#101014; --card:#1a1a21; --card2:#21212b; --line:#2e2e3a;
+--text:#f2f2f5; --muted:#a7a7b5; --gold:#f5c542; --gold-text:#1a1405;
+--green:#3ecf8e; --purple:#b388ff; --red:#ff7a7a;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);
+font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
+line-height:1.55}
+.wrap{max-width:960px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:28px;margin:8px 0 4px}
+.sub{color:var(--muted);margin:0 0 14px;font-size:14px}
+.tip{background:var(--card2);border:1px dashed var(--gold);border-radius:14px;
+padding:12px 40px 12px 14px;position:relative;font-size:15px;margin-bottom:8px}
+.tip button{position:absolute;top:6px;right:8px;background:none;border:0;color:var(--muted);
+font-size:18px;cursor:pointer;padding:6px}
+.warn{color:var(--muted);font-size:13px;margin:6px 2px 14px}
+.search{width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--line);
+background:var(--card);color:var(--text);font-size:16px;margin-bottom:12px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.chip{border:1px solid var(--line);background:var(--card);color:var(--text);
+border-radius:999px;padding:8px 14px;font-size:15px;cursor:pointer;min-height:38px}
+.chip.n{color:var(--muted);font-size:12px;margin-left:4px}
+.chip.on{background:var(--gold);color:var(--gold-text);border-color:var(--gold);font-weight:700}
+.chip.on.n{color:var(--gold-text)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px;margin-top:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;
+display:flex;flex-direction:column}
+.card.claimed{opacity:.55}
+.card.preview{border:2px dashed var(--purple)}
+.thumb{position:relative;aspect-ratio:16/9;background:#000}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.thumb.go{position:absolute;top:8px;right:8px;background:rgba(0,0,0,.65);color:#fff;
+width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+font-size:16px;text-decoration:none}
+.thumb.qmark{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+font-size:64px;font-weight:800;color:rgba(255,255,255,.85);text-shadow:0 2px 12px #000}
+.body{padding:14px;display:flex;flex-direction:column;gap:8px;flex:1}
+.badges{display:flex;flex-wrap:wrap;gap:6px;font-size:12px}
+.badge{border-radius:999px;padding:2px 9px;background:var(--card2);color:var(--muted)}
+.badge.free{background:var(--gold);color:var(--gold-text);font-weight:700}
+.badge.new{background:var(--green);color:#06281a;font-weight:700}
+.badge.prev{background:var(--purple);color:#1d0b38;font-weight:700}
+.badge.soon{background:var(--red);color:#380b0b;font-weight:700}
+.title{font-size:18px;font-weight:700;margin:0;line-height:1.4;overflow-wrap:anywhere}
+.title a{color:var(--text);text-decoration:none}
+.title a:hover{text-decoration:underline}
+.detail{color:var(--muted);font-size:14px;margin:0;overflow-wrap:anywhere;
+display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.meta{color:var(--muted);font-size:13px}
+.spacer{flex:1}
+.claim{display:block;text-align:center;background:var(--gold);color:var(--gold-text);
+font-weight:800;border-radius:12px;padding:12px;font-size:16px;text-decoration:none}
+.row{display:flex;gap:8px}
+.row button{flex:1;min-height:46px;border-radius:12px;border:1px solid var(--line);
+background:var(--card2);color:var(--text);font-size:14px;cursor:pointer;padding:6px 2px}
+.row button.on{border-color:var(--gold);color:var(--gold);font-weight:700}
+.copy{width:100%;min-height:46px;border-radius:12px;border:1px dashed var(--gold);
+background:none;color:var(--gold);font-size:15px;cursor:pointer}
+.empty{text-align:center;color:var(--muted);padding:48px 16px;font-size:16px}
+.ignored-bar{margin-top:18px;text-align:center}
+.ignored-bar button{background:none;border:0;color:var(--muted);cursor:pointer;font-size:14px;text-decoration:underline}
+.disclaimer{margin-top:36px;color:var(--muted);font-size:13px;border-top:1px solid var(--line);padding-top:16px}
+.disclaimer h2{font-size:15px;color:var(--text)}
+.disclaimer li{margin:6px 0}
+footer{color:var(--muted);font-size:13px;text-align:center;margin-top:24px}
+footer a{color:var(--muted)}
+@media (max-width:640px){
+.wrap{padding:14px 12px 40px}
+h1{font-size:23px}
+.grid{grid-template-columns:1fr;gap:12px}
+.chip{font-size:14px;padding:7px 11px}
+.chip.n{font-size:12px}
+.title{font-size:17px}
+.row button{min-height:48px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>🐑 羊毛看板 · 今天又能白嫖啥？</h1>
+<p class="sub" id="sub">正在巡检羊毛……</p>
+
+<div class="tip" id="tip">
+🤔 拿不准真假、不知道怎么领？点卡片上的「📋 复制去问 AI」，粘贴给任意 AI（豆包、DeepSeek、ChatGPT 都行），它会帮你查真假、教怎么薅。
+<button id="tip-close" aria-label="关闭提示">✕</button>
+</div>
+<p class="warn">⚠️ 信息多为自动抓取，可能过时或不准；领取前点「复制去问 AI」核实一下，以官方页面为准。详情见页底免责说明。</p>
+
+<input class="search" id="search" type="search" placeholder="🔍 搜一下：游戏、模型、学生……">
+<div class="chips" id="cats"></div>
+<div class="chips" id="filters"></div>
+
+<div class="grid" id="grid"></div>
+<div class="empty" id="empty" hidden></div>
+<div class="ignored-bar" id="ignored-bar" hidden></div>
+
+<section class="disclaimer">
+<h2>⚠️ 先说好（免责说明）</h2>
+<ul>
+<li>这里的信息来自公开渠道自动抓取和人工整理，仅供参考，不保证实时、准确。活动可能已经结束、改了规则，或者限地区、限量，一切以官方页面为准。</li>
+<li>有些信息可能过时、被夸大，甚至是虚假宣传。标「🤔 待确认」的还没核实过；标「👍 靠谱」也只是整理时核实过，不代表官方背书，之后变没变我们也不知道。</li>
+<li>领取前请自己确认：要不要绑卡、会不会自动续费、有没有地区限制。中转站、第三方服务有跑路和隐私风险，重要数据别放，账号密码别乱填。</li>
+<li>本站只是整理信息，不参与任何交易、不收钱，也不对领取结果和第三方服务负责。薅之前多看一眼，拿不准就点「📋 复制去问 AI」核实。</li>
+<li>发现信息有误，欢迎反馈给维护者，我们会尽快修正或下架。</li>
+</ul>
+</section>
+
+<footer>羊毛看板 · 开源项目，数据来自公开渠道自动巡检 · 收藏状态只存在你自己的浏览器里</footer>
+</div>
+
+<script>
+"use strict";
+/* 分类展示映射：入库分类 -> 普通用户语言（顺序即 chip 顺序） */
+const CAT_MAP = [
+["游戏限免", "🎮 喜加一"],
+["AI 模型与额度", "🤖 AI 白嫖"],
+["AI额度", "🤖 AI 白嫖"],
+["学生福利", "🎓 学生福利"],
+["新用户福利", "🎉 新用户福利"],
+["中转站", "🔀 中转站羊毛"],
+["VPS 与云服务", "🖥️ 免费服务器"],
+["订阅", "🎁 订阅优惠"],
+["开发工具", "🛠️ 开发者福利"],
+["域名", "🌐 域名"],
+["软件会员", "👑 会员试用"],
+["云服务额度", "☁️ 云服务额度"],
+["软件限免", "💿 软件限免"],
+["抽奖", "🎲 抽奖"],
+];
+const CAT_ORDER = [...new Set(CAT_MAP.map(([, v]) => v))];
+function catLabel(raw) {
+for (const [k, v] of CAT_MAP) if (raw === k) return v;
+const s = String(raw || "");
+if (/游戏|steam|epic|gog/i.test(s)) return "🎮 喜加一";
+if (/学生/.test(s)) return "🎓 学生福利";
+if (/新用户/.test(s)) return "🎉 新用户福利";
+if (/中转/.test(s)) return "🔀 中转站羊毛";
+if (/vps|服务器|云服务/i.test(s)) return "🖥️ 免费服务器";
+if (/订阅|会员/.test(s)) return "🎁 订阅优惠";
+if (/开发/.test(s)) return "🛠️ 开发者福利";
+if (/ai|模型|额度/i.test(s)) return "🤖 AI 白嫖";
+return "🐑 其他羊毛";
+}
+
+const FILTERS = [
+["all", "全部"], ["fav", "⭐ 先存着的"], ["unclaimed", "还没薅"], ["soon", "⏰ 快截止啦"],
+];
+
+let ITEMS = [], curCat = "", curFilter = "all", query = "", showIgnored = false;
+/* 收藏/已领取/划走只存本地浏览器，不上传、不需要登录 */
+const LS_KEY = "yangmao-board-state-v1";
+let state = {};
+try { state = JSON.parse(localStorage.getItem(LS_KEY) || "{}");} catch (e) { state = {};}
+function saveState() { try { localStorage.setItem(LS_KEY, JSON.stringify(state));} catch (e) {}}
+
+const $ = (id) => document.getElementById(id);
+function esc(s) {
+return String(s?? "").replace(/[&<>"']/g, (c) =>
+({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
+}
+function safeUrl(u) { return /^https?:\/\//i.test(u || "")? u: "#";}
+function isPreview(i) { return i.starts_at && new Date(i.starts_at) > new Date();}
+
+function deadlineText(i) {
+const now = new Date();
+if (isPreview(i)) {
+const d = new Date(i.starts_at);
+const days = Math.ceil((d - now) / 864e5);
+if (days <= 1) return "明天零点开送";
+return `${d.getMonth() + 1} 月 ${d.getDate()} 日开送`;
+}
+if (!i.deadline) return "长期有效";
+const d = new Date(i.deadline);
+if (isNaN(d)) return "长期有效";
+const days = Math.ceil((d - now) / 864e5);
+if (days < 0) return "已经过期啦";
+if (days === 0) return "今天截止";
+if (days === 1) return "明天截止，抓紧";
+return `还剩 ${days} 天`;
+}
+function isSoon(i) {
+if (!i.deadline || isPreview(i)) return false;
+const days = (new Date(i.deadline) - new Date()) / 864e5;
+return days >= 0 && days <= 3;
+}
+function priceText(i) {
+const p = i.extra && i.extra["原价"];
+if (!p || /^[$¥]?0(\.00)?$/.test(String(p).trim())) return "";
+return String(p);
+}
+
+function visibleItems() {
+return ITEMS.filter((i) => {
+if (curCat && catLabel(i.category)!== curCat) return false;
+const st = state[i.id];
+if (st === "ignored" &&!showIgnored) return false;
+if (curFilter === "fav" && st!== "fav") return false;
+if (curFilter === "unclaimed" && st === "claimed") return false;
+if (curFilter === "soon" &&!isSoon(i)) return false;
+if (query) {
+const hay = `${i.title} ${i.source} ${i.category} ${catLabel(i.category)} ${i.detail || ""}`.toLowerCase();
+if (!hay.includes(query)) return false;
+}
+return true;
+});
+}
+
+function renderChips() {
+const counts = {};
+for (const i of ITEMS) {
+const c = catLabel(i.category);
+counts[c] = (counts[c] || 0) + 1;
+}
+const cats = CAT_ORDER.filter((c) => counts[c]);
+for (const c of Object.keys(counts)) if (!cats.includes(c)) cats.push(c);
+$("cats").innerHTML =
+`<button class="chip${curCat === ""? " on": ""}" data-cat="">全部羊毛<span class="n">${ITEMS.length}</span></button>` +
+cats.map((c) =>
+`<button class="chip${curCat === c? " on": ""}" data-cat="${esc(c)}">${esc(c)}<span class="n">${counts[c]}</span></button>`
+).join("");
+$("filters").innerHTML = FILTERS.map(([k, label]) =>
+`<button class="chip${curFilter === k? " on": ""}" data-filter="${k}">${label}</button>`
+).join("");
+document.querySelectorAll("[data-cat]").forEach((b) =>
+b.addEventListener("click", () => { curCat = b.dataset.cat; render();}));
+document.querySelectorAll("[data-filter]").forEach((b) =>
+b.addEventListener("click", () => { curFilter = b.dataset.filter; render();}));
+}
+
+function cardHtml(i) {
+const st = state[i.id], prev = isPreview(i), price = priceText(i);
+const badges = [];
+if (prev) badges.push('<span class="badge prev">🎁 预告</span>');
+else badges.push('<span class="badge free">免费领</span>');
+if (price) badges.push(`<span class="badge">原价 ${esc(price)}</span>`);
+if (i.is_new_today) badges.push('<span class="badge new">今日新增</span>');
+if (isSoon(i)) badges.push('<span class="badge soon">⏰ 快截止啦</span>');
+if (st === "claimed") badges.push('<span class="badge">🎉 薅到了</span>');
+badges.push('<span class="badge">🤔 待确认</span>');
+
+const thumb = i.image? `
+<div class="thumb">
+<img src="${esc(safeUrl(i.image))}" alt="" loading="lazy" referrerpolicy="no-referrer"
+onerror="this.parentElement.style.display='none'">
+${prev? '<div class="qmark">?</div>': ""}
+<a class="go" href="${esc(safeUrl(i.url))}" target="_blank" rel="noopener" aria-label="去看看">↗</a>
+</div>`: "";
+
+const detail = prev && (!i.detail || i.detail === "限免")
+? "还没公布是哪一款，开送了再来领，先蹲一个。"
+: (i.detail || "");
+
+return `<article class="card${prev? " preview": ""}${st === "claimed"? " claimed": ""}">
+${thumb}
+<div class="body">
+<div class="badges">${badges.join("")}</div>
+<h3 class="title"><a href="${esc(safeUrl(i.url))}" target="_blank" rel="noopener">${esc(i.title)} ↗</a></h3>
+${detail? `<p class="detail">${esc(detail)}</p>`: ""}
+<div class="meta">${esc(catLabel(i.category))} · ${esc(deadlineText(i))} · 来自 ${esc(i.source)}</div>
+<div class="spacer"></div>
+<a class="claim" href="${esc(safeUrl(i.url))}" target="_blank" rel="noopener">${prev? "先去看看 ↗": "去领 ↗"}</a>
+<div class="row">
+<button data-act="fav" data-id="${esc(i.id)}" class="${st === "fav"? "on": ""}">${prev? "👀 蹲一个": "⭐ 先存着"}</button>
+${prev? "": `<button data-act="claimed" data-id="${esc(i.id)}" class="${st === "claimed"? "on": ""}">🎉 薅到了</button>`}
+<button data-act="ignored" data-id="${esc(i.id)}" class="${st === "ignored"? "on": ""}">划走</button>
+</div>
+<button class="copy" data-copy="${esc(i.id)}">📋 复制去问 AI</button>
+</div>
+</article>`;
+}
+
+function render() {
+renderChips();
+const list = visibleItems();
+$("grid").innerHTML = list.map(cardHtml).join("");
+const empty = $("empty");
+if (!list.length) {
+empty.hidden = false;
+empty.textContent = curFilter === "unclaimed"
+? "能薅的都薅完啦，你是真·薅羊毛大师 🎉"
+: "这里空空如也，换个分类看看，或者等下一轮巡检 🐑";
+} else empty.hidden = true;
+
+const ignoredCount = ITEMS.filter((i) => state[i.id] === "ignored").length;
+const bar = $("ignored-bar");
+if (ignoredCount) {
+bar.hidden = false;
+bar.innerHTML = `<button id="toggle-ignored">${showIgnored? "收起划走的": `看看划走的 ${ignoredCount} 条`}</button>`;
+$("toggle-ignored").addEventListener("click", () => { showIgnored =!showIgnored; render();});
+} else bar.hidden = true;
+
+document.querySelectorAll("[data-act]").forEach((b) =>
+b.addEventListener("click", () => {
+const id = b.dataset.id, act = b.dataset.act;
+state[id] = state[id] === act? undefined: act;
+if (!state[id]) delete state[id];
+saveState(); render();
+}));
+document.querySelectorAll("[data-copy]").forEach((b) =>
+b.addEventListener("click", () => copyForAi(b.dataset.copy, b)));
+}
+
+function copyText(i) {
+const prev = isPreview(i);
+const lines = [prev
+? "我在羊毛看板看到一条福利预告，帮我核实两件事：1) 这个预告靠谱吗？有没有坑（绑卡、自动续费、地区限制）？2) 开送之后具体怎么领？一步步教我，并提醒我什么时候蹲。"
+: "我在羊毛看板看到一条福利信息，帮我核实两件事：1) 这是真的吗？有没有坑（绑卡、自动续费、地区限制、过期）？2) 如果是真的，具体怎么领取？一步步教我。",
+"",
+`${i.title}`,
+`${i.source}`,
+`${catLabel(i.category)}`,
+`${i.url}`,
+prev? `${deadlineText(i)}`: `${deadlineText(i)}`,
+"待确认（自动抓取，未人工核实）",
+];
+const detail = (i.detail || "").trim();
+if (detail) lines.push(`${detail.length > 300? detail.slice(0, 300) + "…": detail}`);
+lines.push("", prev
+? "另外预告信息可能有变，请帮我确认开送时间和规则现在还是这样吗。"
+: "另外这条信息可能是自动抓取的，可能已经过时，请帮我确认现在还有效吗。");
+return lines.join("\n");
+}
+
+async function copyForAi(id, btn) {
+const item = ITEMS.find((i) => i.id === id);
+if (!item) return;
+const text = copyText(item), old = btn.textContent;
+let ok = false;
+try {
+await navigator.clipboard.writeText(text);
+ok = true;
+} catch (e) {
+const ta = document.createElement("textarea");
+ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+document.body.appendChild(ta); ta.select();
+try { ok = document.execCommand("copy");} catch (e2) { ok = false;}
+ta.remove();
+}
+btn.textContent = ok? "✅ 已复制，去粘贴吧": "复制失败，长按链接手动复制吧";
+setTimeout(() => { btn.textContent = old;}, 2000);
+}
+
+/* 顶部提示可关闭，记住选择 */
+if (localStorage.getItem("yangmao-tip-closed")) $("tip").style.display = "none";
+$("tip-close").addEventListener("click", () => {
+$("tip").style.display = "none";
+try { localStorage.setItem("yangmao-tip-closed", "1");} catch (e) {}
+});
+$("search").addEventListener("input", (e) => {
+query = e.target.value.trim().toLowerCase(); render();
+});
+
+fetch("data.json?t=" + Date.now())
+.then((r) => { if (!r.ok) throw new Error(r.status); return r.json();})
+.then((data) => {
+ITEMS = (data.items || []).filter((i) => i.status!== "expired");
+const okSources = (data.sources || []).filter((s) => s.ok).length;
+$("sub").textContent =
+`${data.date_beijing || ""} · 共 ${ITEMS.length} 条 · 今日新增 ${data.new_today_count?? 0} 条` +
+(data.generated_at? ` · 更新于 ${String(data.generated_at).replace("T", " ").slice(0, 16)}`: "") +
+(okSources? ` · ${okSources} 个信息源正常`: "");
+render();
+})
+.catch(() => {
+$("sub").textContent = "还没数据：先跑一轮 python3 patrol.py 生成 data.json，再用静态服务打开本页（别直接双击文件）。";
+$("empty").hidden = false;
+$("empty").textContent = "🐑 羊还没来，先跑 patrol.py 巡检一轮吧。";
+});
+</script>
+</body>
+</html>

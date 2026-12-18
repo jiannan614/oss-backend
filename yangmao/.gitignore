@@ -1,0 +1,12 @@
+# 巡检运行产生的数据，不进仓库
+data.json
+state.json
+game_cache.json
+.patrol.lock
+patrol.log
+
+*.bak
+*.bak.*
+__pycache__/
+*.pyc
+.DS_Store
