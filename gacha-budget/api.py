@@ -14,7 +14,7 @@
     originite   高级货币数量（按 1:75 折算）
     tickets     单抽券
     ten         十连券
-    profile     new | veteran（玩家档位，影响保底配额与通用配额）
+    profile     new | veteran | whale（玩家档位，影响保底、通用与高级配额）
     pity        当前垫抽数（0~79）
     runs        模拟组数；**默认 5000，上限 5000**，一般不需要传
 
@@ -136,8 +136,10 @@ def _counts(params: dict[str, Any]) -> dict[str, int]:
 
 def _profile(params: dict[str, Any]) -> str:
     raw = str(params.get("profile") or "new").strip().lower()
-    alias = {"new": "new", "新": "new", "新玩家": "new", "新手": "new",
-             "veteran": "veteran", "old": "veteran", "老": "veteran",
+    if raw in core.PROFILES:
+        return raw
+    alias = {"新": "new", "新玩家": "new", "新手": "new",
+             "old": "veteran", "老": "veteran",
              "老玩家": "veteran", "资深": "veteran"}
     return alias.get(raw, "new")
 

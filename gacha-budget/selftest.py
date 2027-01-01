@@ -187,6 +187,19 @@ def main() -> int:
           "理想情况" in view["notes"][0] and "保底" in view["notes"][0]
           and "不代表真实" in view["notes"][0])
 
+    # ⑥a HTTP 接口应按所选档位计算副产物
+    if importlib.util.find_spec("flask") is not None:
+        import api
+
+        client = api.app.test_client()
+        for profile in core.PROFILE_KEYS:
+            expected = core.run({"orundum": 150000}, profile=profile, runs=100, seed=42)
+            resp = client.post("/api/v1/budget/run", headers={"X-API-Token": api.WORKER_TOKEN},
+                               json={"orundum": 150000, "profile": profile, "runs": 100, "seed": 42})
+            summary = resp.get_json()["data"]["summary"]
+            check(f"HTTP 档位与均值一致：{profile}",
+                  summary["profile"] == profile and summary["mean"] == expected["summary"]["mean"])
+
     # ⑦ 边界
     for kwargs, name in (({"pity": 80}, "垫抽 80"),
                          ({"profile": "x"}, "未知档位"),
